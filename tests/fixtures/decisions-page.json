@@ -1,0 +1,59 @@
+{
+  "took": 3,
+  "timed_out": false,
+  "hits": {
+    "total": {"value": 3, "relation": "eq"},
+    "hits": [
+      {
+        "_index": "paatokset_decisions",
+        "_id": "entity:node/1001:fi",
+        "_source": {
+          "_language": ["fi"],
+          "category_name": ["Alueiden tilapäinen käyttö ja tilapäinen vuokraus"],
+          "decision_content": ["<h3 class=\"SisaltoOtsikko\">Päätös</h3><p>Tonttipäällikkö päätti vuokrata alueen Esimerkki Oy:lle (y-tunnus 2382073-0) ajalle 1.5.&ndash;30.9.2023.</p><p>Diaari HEL-2023-000048, puhelin 09-310 12345.</p>"],
+          "decision_motion": ["<h3 class=\"SisaltoOtsikko\">Päätösehdotus</h3><p>Vuokralainen: Esimerkki Oy, Y-tunnus: 2382073&#8211;0. Takaaja Toinen Oy (0118647-6).</p>"],
+          "decision_url": ["/fi/asia/hel-2023-000048?paatos=aaaa1111-0000-0000-0000-000000000001"],
+          "id": ["{AAAA1111-0000-0000-0000-000000000001}"],
+          "issue_id": ["HEL-2023-000048"],
+          "meeting_date": [1672704000],
+          "organization_above_name": ["Kaupunkiympäristön toimiala"],
+          "organization_name": ["Tonttipäällikkö"],
+          "organization_type": ["Viranhaltija"],
+          "search_api_id": ["entity:node/1001:fi"],
+          "subject": ["Maa-alueen tilapäinen vuokraaminen Esimerkki Oy:lle"],
+          "top_category_name": ["Talousasiat, verotus ja omaisuuden hallinta"]
+        },
+        "sort": [1672704000000, "entity:node/1001:fi"]
+      },
+      {
+        "_index": "paatokset_decisions",
+        "_id": "entity:node/1002:fi",
+        "_source": {
+          "_language": ["fi"],
+          "category_name": ["Tupakkavalvonta ja nikotiinivalmisteiden valvonta"],
+          "decision_content": ["<p>Hakija: Kioski Oy, y-tunnus 6386280-2.</p>"],
+          "decision_motion": [],
+          "decision_url": ["/fi/asia/hel-2014-010861?paatos=aaaa1111-0000-0000-0000-000000000002"],
+          "id": ["{AAAA1111-0000-0000-0000-000000000002}"],
+          "issue_id": ["HEL-2014-010861"],
+          "meeting_date": [1672614000],
+          "organization_name": ["Ympäristölautakunta"],
+          "search_api_id": ["entity:node/1002:fi"],
+          "subject": ["Hakemus nikotiinivalmisteiden vähittäismyyntiin"],
+          "top_category_name": ["Ympäristöasia"]
+        },
+        "sort": [1672614000000, "entity:node/1002:fi"]
+      },
+      {
+        "_index": "paatokset_decisions",
+        "_id": "entity:node/1001:fi",
+        "_source": {
+          "id": ["{AAAA1111-0000-0000-0000-000000000001}"],
+          "issue_id": ["HEL-2023-000048"],
+          "meeting_date": [1672704000]
+        },
+        "sort": [1672614000000, "entity:node/1001:fi"]
+      }
+    ]
+  }
+}

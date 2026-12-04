@@ -8,30 +8,27 @@ from __future__ import annotations
 
 import json
 import time
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
 from typing import Any
 
 import httpx
 
 from .businessid import normalize
+from .http import PoliteClient, SourceError
 from .models import Company, Lang
 
 BASE_URL = "https://avoindata.prh.fi/opendata-ytj-api/v3"
-_RETRY_STATUSES = {429, 500, 502, 503, 504}
 
-
-class YTJError(RuntimeError):
-    """The API answered with an error that retrying did not fix."""
+YTJError = SourceError  # kept for callers of version 0.2
 
 
 class YTJClient:
     """Fetches companies by Business ID, politely.
 
-    - waits ``min_interval`` seconds between requests,
-    - retries on 429 and 5xx with exponential backoff (honouring Retry-After),
-    - optionally keeps each raw response in ``cache_dir`` as JSON, so reruns
-      do not hit the API and the raw data can be kept under version control.
+    Waits ``min_interval`` seconds between requests and retries on 429 and 5xx.
+    With ``cache_dir``, each raw response is kept as JSON, so reruns do not hit
+    the API and the raw data can be kept under version control.
     """
 
     def __init__(
@@ -43,14 +40,17 @@ class YTJClient:
         max_retries: int = 5,
         timeout: float = 30.0,
         transport: httpx.BaseTransport | None = None,
-        sleep=time.sleep,
+        sleep: Callable[[float], Any] = time.sleep,
     ) -> None:
-        self._http = httpx.Client(base_url=base_url, timeout=timeout, transport=transport)
+        self._http = PoliteClient(
+            base_url,
+            min_interval=min_interval,
+            max_retries=max_retries,
+            timeout=timeout,
+            transport=transport,
+            sleep=sleep,
+        )
         self._cache_dir = cache_dir
-        self._min_interval = min_interval
-        self._max_retries = max_retries
-        self._sleep = sleep
-        self._last_request = 0.0
         if cache_dir:
             cache_dir.mkdir(parents=True, exist_ok=True)
 
@@ -66,15 +66,14 @@ class YTJClient:
     def fetch_raw(self, business_id: str) -> dict[str, Any] | None:
         """Return the raw company object, or None if YTJ has no such company."""
         business_id = normalize(business_id)
-        cached = self._cache_path(business_id)
+        cached = self._cache_dir / f"{business_id}.json" if self._cache_dir else None
         if cached and cached.exists():
             payload = json.loads(cached.read_text(encoding="utf-8"))
         else:
-            payload = self._get("/companies", {"businessId": business_id})
+            payload = self._http.get_json("/companies", {"businessId": business_id})
             if cached:
                 cached.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
-        companies = payload.get("companies") or []
-        for company in companies:
+        for company in payload.get("companies") or []:
             if company.get("businessId", {}).get("value") == business_id:
                 return company
         return None
@@ -91,35 +90,3 @@ class YTJClient:
                 continue
             seen.add(business_id)
             yield self.fetch(business_id, lang)
-
-    def _cache_path(self, business_id: str) -> Path | None:
-        return self._cache_dir / f"{business_id}.json" if self._cache_dir else None
-
-    def _get(self, path: str, params: dict[str, str]) -> dict[str, Any]:
-        for attempt in range(self._max_retries + 1):
-            wait = self._min_interval - (time.monotonic() - self._last_request)
-            if wait > 0:
-                self._sleep(wait)
-            self._last_request = time.monotonic()
-            try:
-                response = self._http.get(path, params=params)
-            except httpx.TransportError as exc:
-                if attempt == self._max_retries:
-                    raise YTJError(f"{path} {params}: {exc}") from exc
-                self._sleep(2**attempt)
-                continue
-            if response.status_code in _RETRY_STATUSES and attempt < self._max_retries:
-                self._sleep(_retry_after(response) or 2**attempt)
-                continue
-            if response.status_code != 200:
-                raise YTJError(f"{path} {params}: HTTP {response.status_code}: {response.text[:200]}")
-            return response.json()
-        raise AssertionError("unreachable")
-
-
-def _retry_after(response: httpx.Response) -> float | None:
-    value = response.headers.get("Retry-After")
-    try:
-        return float(value) if value else None
-    except ValueError:
-        return None

@@ -26,6 +26,14 @@ uv run yfactor lookup 0118647-6 2427671-4
 uv run yfactor lookup --csv Villen/ahjo-output-20-clean-test.csv --column y-tunnus \
     -o data/companies.csv --cache-dir data/raw/ytj
 uv run yfactor lookup --csv ids.csv -o companies.parquet --lang en
+
+# Business IDs in City of Helsinki decisions (paatokset.hel.fi, 2017-)
+uv run yfactor decisions --since 2026-01-01 -o mentions.csv
+uv run yfactor decisions --business-id 2382073-0
+uv run yfactor decisions --since 2026-01-01 --per decision -o decisions.parquet
+
+# ...and the companies behind them
+uv run yfactor lookup --csv mentions.csv --column business_id -o companies.csv
 ```
 
 `lookup` writes one row per unique ID, with the same columns every time.
@@ -38,7 +46,23 @@ Columns: `business_id`, `found`, `name`, `company_form`, `main_business_line_cod
 `street_address`, `street_postcode`, `street_city`, `postal_address`, `postal_postcode`,
 `postal_city`, `care_of`, `website`, `last_modified`.
 
-The client waits between requests (`--interval`, default 0.25 s), retries on HTTP 429
+`decisions` finds decisions that contain the phrase "y-tunnus" (or `--text`, or
+`--business-id`) and extracts every valid Business ID from the decision text.
+By default it writes one row per Business ID per decision (`business_id`, `decision_id`,
+`issue_id`, `meeting_date`, `subject`, `organization`, `top_category`, `category`, `url`).
+`--per decision` writes one row per decision with `business_ids` and
+`invalid_business_ids` (IDs whose check digit is wrong) as space-separated lists.
+The City of Helsinki's own ID, 0201256-6, is left out of mention rows unless
+`--include-city` is given.
+
+> **Note.** Helsinki has had no documented open API for decisions since OpenAhjo closed.
+> `decisions` uses the search service behind the paatokset.hel.fi search page
+> (`paatokset-elastic-proxy.api.hel.ninja`), sending the same kind of queries the page does,
+> one request a second by default. It is not a published API, it may change without notice
+> and it has no stated terms of use. Use it for experiments, and ask the city before
+> publishing data gathered with it.
+
+The clients wait between requests (`--interval`, default 0.25 s), retries on HTTP 429
 and 5xx, and with `--cache-dir` keeps each raw response as JSON for reruns.
 
 ## Develop
@@ -54,13 +78,16 @@ Tests run offline against responses recorded from the API in `tests/fixtures/`.
 
 - Company data: [PRH open data, YTJ API v3](https://avoindata.prh.fi/en/info/swagger-ui),
   CC BY 4.0, © Finnish Patent and Registration Office.
+- Decisions: [City of Helsinki, paatokset.hel.fi](https://paatokset.hel.fi/). Public documents;
+  no open data licence stated for the search service (see the note above).
 
 ## Roadmap
 
 1. **Done:** Python 3 port, YTJ v3, Business ID validation, CSV/Parquet output, tests, CI.
-2. Combine sources in DuckDB by Business ID: purchases of Helsinki, Espoo and Vantaa,
-   corporate tax data (Vero), financial statements (PRH XBRL API), public procurement,
-   City of Helsinki decisions. Scheduled refresh with GitHub Actions.
+2. **Started:** City of Helsinki decisions (`yfactor decisions`).
+   Next: combine sources in DuckDB by Business ID: purchases of Helsinki, Espoo and Vantaa,
+   corporate tax data (Vero), financial statements (PRH XBRL API), public procurement.
+   Scheduled refresh with GitHub Actions.
 3. Company profile pages and analyses.
 
 ## Background (2015)

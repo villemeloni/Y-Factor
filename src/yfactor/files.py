@@ -8,6 +8,7 @@ from collections.abc import Iterable
 from contextlib import nullcontext
 from io import StringIO
 from pathlib import Path
+from typing import Any
 
 from .businessid import find_all
 from .models import Company
@@ -51,26 +52,46 @@ def _read_text(path: Path) -> str:
 
 
 def write_csv(companies: Iterable[Company], path: Path | None) -> int:
-    """Write records as UTF-8 CSV (to stdout when ``path`` is None). Returns the row count."""
+    """Write company records as UTF-8 CSV (to stdout when ``path`` is None)."""
+    return write_rows((c.as_row() for c in companies), Company.columns(), path)
+
+
+def write_parquet(companies: Iterable[Company], path: Path) -> int:
+    """Write company records as Parquet. Needs the ``parquet`` extra (pyarrow)."""
+    return write_rows((c.as_row() for c in companies), Company.columns(), path, bool_columns={"found"})
+
+
+def write_rows(
+    rows: Iterable[dict[str, Any]],
+    columns: list[str],
+    path: Path | None,
+    *,
+    bool_columns: set[str] = frozenset(),
+) -> int:
+    """Write rows to CSV or, for a ``.parquet`` path, Parquet. Returns the row count.
+
+    Every column other than ``bool_columns`` is written as text.
+    With no path, CSV goes to stdout.
+    """
+    if path and path.suffix.lower() == ".parquet":
+        return _write_parquet(list(rows), columns, path, bool_columns)
     target = open(path, "w", newline="", encoding="utf-8") if path else nullcontext(sys.stdout)  # noqa: SIM115
     with target as handle:
-        writer = csv.DictWriter(handle, fieldnames=Company.columns())
+        writer = csv.DictWriter(handle, fieldnames=columns)
         writer.writeheader()
         count = 0
-        for company in companies:
-            writer.writerow(company.as_row())
+        for row in rows:
+            writer.writerow(row)
             count += 1
         return count
 
 
-def write_parquet(companies: Iterable[Company], path: Path) -> int:
-    """Write records as Parquet. Needs the ``parquet`` extra (pyarrow)."""
+def _write_parquet(rows: list[dict[str, Any]], columns: list[str], path: Path, bool_columns: set[str]) -> int:
     try:
         import pyarrow as pa
         import pyarrow.parquet as pq
     except ImportError as exc:  # pragma: no cover - depends on the install
         raise SystemExit("Parquet output needs pyarrow: pip install 'y-factor[parquet]'") from exc
-    rows = [c.as_row() for c in companies]
-    schema = pa.schema([(name, pa.bool_() if name == "found" else pa.string()) for name in Company.columns()])
+    schema = pa.schema([(name, pa.bool_() if name in bool_columns else pa.string()) for name in columns])
     pq.write_table(pa.Table.from_pylist(rows, schema=schema), path)
     return len(rows)

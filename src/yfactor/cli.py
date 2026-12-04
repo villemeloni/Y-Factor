@@ -4,11 +4,21 @@ from __future__ import annotations
 
 import argparse
 import sys
+from datetime import date
 from pathlib import Path
 
 from . import __version__
 from .businessid import InvalidBusinessId, normalize
-from .files import read_ids_from_csv, read_ids_from_text, write_csv, write_parquet
+from .decisions import (
+    CITY_OF_HELSINKI,
+    DECISION_COLUMNS,
+    DecisionsClient,
+    Mention,
+    build_query,
+    decision_row,
+    mentions,
+)
+from .files import read_ids_from_csv, read_ids_from_text, write_csv, write_parquet, write_rows
 from .ytj import YTJClient
 
 
@@ -42,6 +52,40 @@ def _parser() -> argparse.ArgumentParser:
     lookup.add_argument("--cache-dir", type=Path, help="keep raw API responses here and reuse them")
     lookup.add_argument("--interval", type=float, default=0.25, help="seconds between requests")
     lookup.set_defaults(func=_lookup)
+
+    decisions = sub.add_parser(
+        "decisions",
+        help="find Business IDs in City of Helsinki decisions (paatokset.hel.fi, 2017-)",
+        description=(
+            "Search City of Helsinki decisions and list the Business IDs in them. "
+            "Uses the search service behind paatokset.hel.fi, which is not a published API: "
+            "keep the pace slow and check its terms before publishing the data."
+        ),
+    )
+    decisions.add_argument(
+        "--text",
+        help="phrase the decision must contain (default: y-tunnus, or none with --business-id)",
+    )
+    decisions.add_argument("--business-id", help="only decisions that mention this Business ID")
+    decisions.add_argument("--since", type=date.fromisoformat, help="meeting date from (YYYY-MM-DD)")
+    decisions.add_argument("--until", type=date.fromisoformat, help="meeting date until (YYYY-MM-DD)")
+    decisions.add_argument("--limit", type=int, help="stop after this many decisions")
+    decisions.add_argument(
+        "--include-city",
+        action="store_true",
+        help="keep the City of Helsinki's own Business ID (0201256-6) in mention rows",
+    )
+    decisions.add_argument(
+        "--per",
+        choices=["mention", "decision"],
+        default="mention",
+        help="one row per Business ID in a decision (default) or one row per decision",
+    )
+    decisions.add_argument(
+        "-o", "--output", type=Path, help="output .csv or .parquet (default: CSV to stdout)"
+    )
+    decisions.add_argument("--interval", type=float, default=1.0, help="seconds between requests")
+    decisions.set_defaults(func=_decisions)
     return parser
 
 
@@ -83,6 +127,30 @@ def _lookup(args: argparse.Namespace) -> int:
             count = write_csv(companies, args.output)
     if args.output:
         print(f"wrote {count} companies to {args.output}", file=sys.stderr)
+    return 0
+
+
+def _decisions(args: argparse.Namespace) -> int:
+    business_id = None
+    if args.business_id:
+        try:
+            business_id = normalize(args.business_id)
+        except InvalidBusinessId as exc:
+            print(exc, file=sys.stderr)
+            return 2
+    text = args.text if args.text is not None else (None if business_id else "y-tunnus")
+    query = build_query(text=text or None, business_id=business_id, since=args.since, until=args.until)
+    with DecisionsClient(min_interval=args.interval) as client:
+        found = client.search(query, limit=args.limit)
+        if args.per == "decision":
+            count = write_rows((decision_row(d) for d in found), DECISION_COLUMNS, args.output)
+        else:
+            exclude = frozenset() if args.include_city else frozenset({CITY_OF_HELSINKI})
+            rows = (m.as_row() for d in found for m in mentions(d, exclude=exclude))
+            count = write_rows(rows, Mention.columns(), args.output)
+        total = client.total
+    if args.output:
+        print(f"wrote {count} rows to {args.output} ({total} matching decisions)", file=sys.stderr)
     return 0
 
 
