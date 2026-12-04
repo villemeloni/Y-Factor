@@ -1,0 +1,207 @@
+{
+    "totalResults": 1,
+    "companies": [
+        {
+            "businessId": {
+                "value": "2017518-2",
+                "registrationDate": "2006-02-02",
+                "source": "3"
+            },
+            "names": [
+                {
+                    "name": "Koulutuskeskus Kallvik Oy",
+                    "type": "1",
+                    "registrationDate": "2007-03-23",
+                    "endDate": "2014-01-01",
+                    "version": 1,
+                    "source": "1"
+                },
+                {
+                    "name": "R-Laatikko 1504 Oy",
+                    "type": "1",
+                    "registrationDate": "2006-02-10",
+                    "endDate": "2007-03-22",
+                    "version": 2,
+                    "source": "1"
+                }
+            ],
+            "mainBusinessLine": {
+                "type": "68209",
+                "descriptions": [
+                    {
+                        "languageCode": "3",
+                        "description": "Letting of other real estate"
+                    },
+                    {
+                        "languageCode": "1",
+                        "description": "Muiden kiinteistöjen vuokraus ja hallinta"
+                    },
+                    {
+                        "languageCode": "2",
+                        "description": "Uthyrning och förvaltning av övriga fastigheter"
+                    }
+                ],
+                "typeCodeSet": "TOIMI3",
+                "registrationDate": "2008-07-15",
+                "source": "2"
+            },
+            "companyForms": [
+                {
+                    "type": "16",
+                    "descriptions": [
+                        {
+                            "languageCode": "2",
+                            "description": "Aktiebolag"
+                        },
+                        {
+                            "languageCode": "3",
+                            "description": "Limited company"
+                        },
+                        {
+                            "languageCode": "1",
+                            "description": "Osakeyhtiö"
+                        }
+                    ],
+                    "registrationDate": "2006-02-10",
+                    "endDate": "2014-01-01",
+                    "version": 1,
+                    "source": "1"
+                }
+            ],
+            "companySituations": [],
+            "registeredEntries": [
+                {
+                    "type": "0",
+                    "descriptions": [
+                        {
+                            "languageCode": "2",
+                            "description": "Oregistrerad"
+                        },
+                        {
+                            "languageCode": "1",
+                            "description": "Rekisteröimätön"
+                        },
+                        {
+                            "languageCode": "3",
+                            "description": "Unregistered"
+                        }
+                    ],
+                    "registrationDate": "2006-02-02",
+                    "endDate": "2006-02-09",
+                    "register": "1",
+                    "authority": "2"
+                },
+                {
+                    "type": "1",
+                    "descriptions": [
+                        {
+                            "languageCode": "3",
+                            "description": "Registered"
+                        },
+                        {
+                            "languageCode": "2",
+                            "description": "Registrerad"
+                        },
+                        {
+                            "languageCode": "1",
+                            "description": "Rekisterissä"
+                        }
+                    ],
+                    "registrationDate": "2006-02-10",
+                    "endDate": "2013-12-31",
+                    "register": "1",
+                    "authority": "2"
+                },
+                {
+                    "type": "4",
+                    "descriptions": [
+                        {
+                            "languageCode": "3",
+                            "description": "Ceased"
+                        },
+                        {
+                            "languageCode": "1",
+                            "description": "Lakannut"
+                        },
+                        {
+                            "languageCode": "2",
+                            "description": "Upphört"
+                        }
+                    ],
+                    "registrationDate": "2014-01-01",
+                    "register": "1",
+                    "authority": "2"
+                },
+                {
+                    "type": "1",
+                    "descriptions": [
+                        {
+                            "languageCode": "3",
+                            "description": "Registered"
+                        },
+                        {
+                            "languageCode": "2",
+                            "description": "Registrerad"
+                        },
+                        {
+                            "languageCode": "1",
+                            "description": "Rekisterissä"
+                        }
+                    ],
+                    "registrationDate": "2006-02-06",
+                    "endDate": "2014-01-01",
+                    "register": "4",
+                    "authority": "1"
+                },
+                {
+                    "type": "82",
+                    "descriptions": [
+                        {
+                            "languageCode": "2",
+                            "description": "För överlåtelse av nyttjanderätten till en fastighet"
+                        },
+                        {
+                            "languageCode": "1",
+                            "description": "Kiinteistön käyttöoikeuden luovuttamisesta"
+                        },
+                        {
+                            "languageCode": "3",
+                            "description": "VAT-obliged for the transfer of rights to use immovable property"
+                        }
+                    ],
+                    "registrationDate": "2007-08-07",
+                    "endDate": "2014-01-01",
+                    "register": "6",
+                    "authority": "1"
+                },
+                {
+                    "type": "41",
+                    "descriptions": [
+                        {
+                            "languageCode": "3",
+                            "description": "Registered"
+                        },
+                        {
+                            "languageCode": "2",
+                            "description": "Registrerad"
+                        },
+                        {
+                            "languageCode": "1",
+                            "description": "Rekisterissä"
+                        }
+                    ],
+                    "registrationDate": "2008-07-01",
+                    "endDate": "2014-01-01",
+                    "register": "7",
+                    "authority": "1"
+                }
+            ],
+            "addresses": [],
+            "tradeRegisterStatus": "4",
+            "status": "2",
+            "registrationDate": "2006-02-10",
+            "endDate": "2014-01-01",
+            "lastModified": "2026-11-16T19:19:10"
+        }
+    ]
+}

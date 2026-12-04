@@ -1,0 +1,232 @@
+{
+    "totalResults": 1,
+    "companies": [
+        {
+            "businessId": {
+                "value": "0118647-6",
+                "registrationDate": "1978-03-15",
+                "source": "3"
+            },
+            "names": [
+                {
+                    "name": "Oy Kampintalo",
+                    "type": "1",
+                    "registrationDate": "1981-03-13",
+                    "version": 1,
+                    "source": "1"
+                },
+                {
+                    "name": "Oy Kampinkatu 2",
+                    "type": "1",
+                    "registrationDate": "1974-02-08",
+                    "endDate": "1981-03-12",
+                    "version": 2,
+                    "source": "1"
+                }
+            ],
+            "mainBusinessLine": {
+                "type": "68203",
+                "descriptions": [
+                    {
+                        "languageCode": "1",
+                        "description": "Muu kiinteistöjen vuokraus ja hallinta"
+                    },
+                    {
+                        "languageCode": "3",
+                        "description": "Rental and operating of own or leased non-residential real estate"
+                    },
+                    {
+                        "languageCode": "2",
+                        "description": "Övrig uthyrning och förvaltning av fastigheter"
+                    }
+                ],
+                "typeCodeSet": "TOIMI4",
+                "registrationDate": "2026-01-01",
+                "source": "2"
+            },
+            "website": {
+                "url": "www.newsec.fi",
+                "registrationDate": "2023-08-30",
+                "source": "0"
+            },
+            "companyForms": [
+                {
+                    "type": "10",
+                    "descriptions": [
+                        {
+                            "languageCode": "1",
+                            "description": "Keskinäinen kiinteistöosakeyhtiö"
+                        },
+                        {
+                            "languageCode": "3",
+                            "description": "Mutual real estate limited company"
+                        },
+                        {
+                            "languageCode": "2",
+                            "description": "Ömsesidigt fastighetsaktiebolag"
+                        }
+                    ],
+                    "registrationDate": "2020-06-25",
+                    "version": 1,
+                    "source": "1"
+                },
+                {
+                    "type": "16",
+                    "descriptions": [
+                        {
+                            "languageCode": "2",
+                            "description": "Aktiebolag"
+                        },
+                        {
+                            "languageCode": "3",
+                            "description": "Limited company"
+                        },
+                        {
+                            "languageCode": "1",
+                            "description": "Osakeyhtiö"
+                        }
+                    ],
+                    "endDate": "2020-06-24",
+                    "version": 2,
+                    "source": "1"
+                }
+            ],
+            "companySituations": [],
+            "registeredEntries": [
+                {
+                    "type": "1",
+                    "descriptions": [
+                        {
+                            "languageCode": "3",
+                            "description": "Registered"
+                        },
+                        {
+                            "languageCode": "2",
+                            "description": "Registrerad"
+                        },
+                        {
+                            "languageCode": "1",
+                            "description": "Rekisterissä"
+                        }
+                    ],
+                    "registrationDate": "1974-02-08",
+                    "register": "1",
+                    "authority": "2"
+                },
+                {
+                    "type": "1",
+                    "descriptions": [
+                        {
+                            "languageCode": "3",
+                            "description": "Registered"
+                        },
+                        {
+                            "languageCode": "2",
+                            "description": "Registrerad"
+                        },
+                        {
+                            "languageCode": "1",
+                            "description": "Rekisterissä"
+                        }
+                    ],
+                    "registrationDate": "1978-03-15",
+                    "register": "4",
+                    "authority": "1"
+                },
+                {
+                    "type": "V80",
+                    "descriptions": [
+                        {
+                            "languageCode": "3",
+                            "description": "Member of liability group"
+                        },
+                        {
+                            "languageCode": "2",
+                            "description": "Momsskyldig som medlem i ansvarsgruppen"
+                        },
+                        {
+                            "languageCode": "1",
+                            "description": "Vastuuryhmän jäsenenä"
+                        }
+                    ],
+                    "registrationDate": "2014-01-01",
+                    "register": "6",
+                    "authority": "1"
+                },
+                {
+                    "type": "V80",
+                    "descriptions": [
+                        {
+                            "languageCode": "3",
+                            "description": "Member of liability group"
+                        },
+                        {
+                            "languageCode": "2",
+                            "description": "Momsskyldig som medlem i ansvarsgruppen"
+                        },
+                        {
+                            "languageCode": "1",
+                            "description": "Vastuuryhmän jäsenenä"
+                        }
+                    ],
+                    "registrationDate": "2003-01-01",
+                    "endDate": "2013-12-31",
+                    "register": "6",
+                    "authority": "1"
+                },
+                {
+                    "type": "41",
+                    "descriptions": [
+                        {
+                            "languageCode": "3",
+                            "description": "Registered"
+                        },
+                        {
+                            "languageCode": "2",
+                            "description": "Registrerad"
+                        },
+                        {
+                            "languageCode": "1",
+                            "description": "Rekisterissä"
+                        }
+                    ],
+                    "registrationDate": "1974-07-01",
+                    "endDate": "1989-05-31",
+                    "register": "7",
+                    "authority": "1"
+                }
+            ],
+            "addresses": [
+                {
+                    "type": 2,
+                    "street": "",
+                    "postCode": "00101",
+                    "postOffices": [
+                        {
+                            "city": "HELSINGFORS",
+                            "languageCode": "2",
+                            "municipalityCode": "091"
+                        },
+                        {
+                            "city": "HELSINKI",
+                            "languageCode": "1",
+                            "municipalityCode": "091"
+                        }
+                    ],
+                    "postOfficeBox": "52",
+                    "buildingNumber": "",
+                    "entrance": "",
+                    "apartmentNumber": "",
+                    "apartmentIdSuffix": "",
+                    "co": "c/o Newsec PAM Finland",
+                    "registrationDate": "2023-08-30",
+                    "source": "0"
+                }
+            ],
+            "tradeRegisterStatus": "1",
+            "status": "2",
+            "registrationDate": "1974-02-08",
+            "lastModified": "2026-11-12T11:08:41"
+        }
+    ]
+}
