@@ -291,8 +291,8 @@ def parse_month(value: Any) -> str:
     text = str(value or "").strip()
     if re.fullmatch(r"\d{6}", text):  # Helsinki: 202011
         return f"{text[:4]}-{text[4:]}"
-    if match := re.fullmatch(r"(\d{2})-(\d{2})", text):  # Espoo: mm-yy
-        return f"20{match.group(2)}-{match.group(1)}"
+    if match := re.fullmatch(r"(\d{1,2})-(\d{2})", text):  # Espoo: mm-yy or m-yy
+        return f"20{match.group(2)}-{int(match.group(1)):02d}"
     if re.fullmatch(r"\d{8}", text):  # Espoo: ddmmyyyy
         return f"{text[4:]}-{text[2:4]}"
     if match := re.fullmatch(r"(\d{4})-(\d{2})(-\d{2}.*)?", text):
