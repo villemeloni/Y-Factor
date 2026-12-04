@@ -19,6 +19,7 @@ from .decisions import (
     mentions,
 )
 from .files import read_ids_from_csv, read_ids_from_text, write_csv, write_parquet, write_rows
+from .purchases import CITIES, Purchase, SupplierTotal, by_supplier, collect, parse_years
 from .ytj import YTJClient
 
 
@@ -86,6 +87,39 @@ def _parser() -> argparse.ArgumentParser:
     )
     decisions.add_argument("--interval", type=float, default=1.0, help="seconds between requests")
     decisions.set_defaults(func=_decisions)
+
+    purchases = sub.add_parser(
+        "purchases",
+        help="purchases of Helsinki, Espoo and Vantaa by supplier (avoindata.fi)",
+        description=(
+            "Download the cities' purchase invoice data from avoindata.fi and sum it by month, "
+            "supplier, organisation unit and account (or by year and supplier with --per supplier). "
+            "Rows without a valid Business ID are summed without a supplier name."
+        ),
+    )
+    purchases.add_argument(
+        "--year", action="append", required=True, help="year or range, e.g. 2025 or 2023-2025; repeatable"
+    )
+    purchases.add_argument(
+        "--city", action="append", choices=sorted(CITIES), help="city (repeatable; default: all)"
+    )
+    purchases.add_argument(
+        "--per",
+        choices=["month", "supplier"],
+        default="month",
+        help="one row per city/month/supplier/unit/account (default) or per city/year/supplier",
+    )
+    purchases.add_argument(
+        "--include-internal", action="store_true", help="keep the city's purchases from itself"
+    )
+    purchases.add_argument(
+        "--cache-dir", type=Path, default=Path("data/raw/purchases"), help="where downloaded files are kept"
+    )
+    purchases.add_argument("--refresh", action="store_true", help="download the files again")
+    purchases.add_argument(
+        "-o", "--output", type=Path, help="output .csv or .parquet (default: CSV to stdout)"
+    )
+    purchases.set_defaults(func=_purchases)
     return parser
 
 
@@ -151,6 +185,28 @@ def _decisions(args: argparse.Namespace) -> int:
         total = client.total
     if args.output:
         print(f"wrote {count} rows to {args.output} ({total} matching decisions)", file=sys.stderr)
+    return 0
+
+
+def _purchases(args: argparse.Namespace) -> int:
+    try:
+        years = parse_years(args.year)
+    except ValueError as exc:
+        print(exc, file=sys.stderr)
+        return 2
+    cities = args.city or sorted(CITIES)
+    found = collect(
+        cities, years, args.cache_dir, include_internal=args.include_internal, refresh=args.refresh
+    )
+    if args.per == "supplier":
+        rows = [t.as_row() for t in by_supplier(found)]
+        columns = SupplierTotal.columns()
+    else:
+        rows = [p.as_row() for p in found]
+        columns = Purchase.columns()
+    count = write_rows(rows, columns, args.output, types={"amount_eur": "float", "lines": "int"})
+    total = sum(r["amount_eur"] for r in rows)
+    print(f"{count} rows, {total:,.2f} EUR in total", file=sys.stderr)
     return 0
 
 

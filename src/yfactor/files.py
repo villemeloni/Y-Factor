@@ -58,7 +58,7 @@ def write_csv(companies: Iterable[Company], path: Path | None) -> int:
 
 def write_parquet(companies: Iterable[Company], path: Path) -> int:
     """Write company records as Parquet. Needs the ``parquet`` extra (pyarrow)."""
-    return write_rows((c.as_row() for c in companies), Company.columns(), path, bool_columns={"found"})
+    return write_rows((c.as_row() for c in companies), Company.columns(), path, types={"found": "bool"})
 
 
 def write_rows(
@@ -66,15 +66,15 @@ def write_rows(
     columns: list[str],
     path: Path | None,
     *,
-    bool_columns: set[str] = frozenset(),
+    types: dict[str, str] | None = None,
 ) -> int:
     """Write rows to CSV or, for a ``.parquet`` path, Parquet. Returns the row count.
 
-    Every column other than ``bool_columns`` is written as text.
+    ``types`` gives Parquet types ("bool", "int", "float") by column; the rest is text.
     With no path, CSV goes to stdout.
     """
     if path and path.suffix.lower() == ".parquet":
-        return _write_parquet(list(rows), columns, path, bool_columns)
+        return _write_parquet(list(rows), columns, path, types or {})
     target = open(path, "w", newline="", encoding="utf-8") if path else nullcontext(sys.stdout)  # noqa: SIM115
     with target as handle:
         writer = csv.DictWriter(handle, fieldnames=columns)
@@ -86,12 +86,13 @@ def write_rows(
         return count
 
 
-def _write_parquet(rows: list[dict[str, Any]], columns: list[str], path: Path, bool_columns: set[str]) -> int:
+def _write_parquet(rows: list[dict[str, Any]], columns: list[str], path: Path, types: dict[str, str]) -> int:
     try:
         import pyarrow as pa
         import pyarrow.parquet as pq
     except ImportError as exc:  # pragma: no cover - depends on the install
         raise SystemExit("Parquet output needs pyarrow: pip install 'y-factor[parquet]'") from exc
-    schema = pa.schema([(name, pa.bool_() if name in bool_columns else pa.string()) for name in columns])
+    arrow_types = {"bool": pa.bool_(), "int": pa.int64(), "float": pa.float64()}
+    schema = pa.schema([(name, arrow_types.get(types.get(name, ""), pa.string())) for name in columns])
     pq.write_table(pa.Table.from_pylist(rows, schema=schema), path)
     return len(rows)
